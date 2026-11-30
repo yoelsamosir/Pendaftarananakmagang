@@ -3,13 +3,13 @@
 import { FormEvent, Suspense, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
-import PublicNavbar from "@/components/PublicNavbar";
 
 function LoginForm() {
   const router = useRouter();
   const params = useSearchParams();
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
 
   async function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -43,59 +43,100 @@ function LoginForm() {
   }
 
   return (
-    <div className="mx-auto w-full max-w-sm px-4 py-16 sm:px-6">
-      <h1 className="text-2xl font-serif font-bold text-stone-900">Masuk</h1>
-      <p className="mt-2 text-sm text-stone-600">
-        Untuk peserta yang sudah diterima dan admin sistem.
-      </p>
+    <div className="w-full max-w-sm space-y-6">
+      <div className="text-center">
+        <Link href="/" className="inline-block">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/logo-balai-yanpus.svg" alt="Balai Layanan Perpustakaan" className="mx-auto h-9 w-auto" />
+        </Link>
+      </div>
 
-      {error && (
-        <div className="mt-6 rounded-md border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
-          {error}
+      <div className="rounded-2xl border-t-4 border-amber-400 bg-white px-7 py-8 shadow-sm">
+        <div className="mb-7 text-center">
+          <h1 className="text-2xl font-bold tracking-tight text-stone-900">Masuk</h1>
+          <p className="mt-1 text-sm text-stone-600">Sistem Magang · peserta dan admin</p>
         </div>
-      )}
 
-      <form onSubmit={handleSubmit} className="mt-6 space-y-4">
-        <div>
-          <label className="mb-1 block text-sm font-medium text-stone-700">
-            Email
-          </label>
-          <input
-            name="email"
-            type="email"
-            required
-            className="w-full rounded-md border border-stone-300 px-3 py-2 text-sm focus:border-red-600 focus:outline-none"
-          />
-        </div>
-        <div>
-          <div className="mb-1 flex items-center justify-between">
-            <label className="block text-sm font-medium text-stone-700">
-              Password
-            </label>
-            <Link href="/forgot-password" className="text-xs font-medium text-red-800">
-              Lupa password?
-            </Link>
+        {error && (
+          <div className="mb-5 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">
+            {error}
           </div>
-          <input
-            name="password"
-            type="password"
-            required
-            className="w-full rounded-md border border-stone-300 px-3 py-2 text-sm focus:border-red-600 focus:outline-none"
-          />
-        </div>
-        <button
-          type="submit"
-          disabled={loading}
-          className="w-full rounded-md bg-red-800 px-6 py-2.5 text-sm font-semibold text-white hover:bg-red-900 disabled:opacity-60"
-        >
-          {loading ? "Memproses..." : "Masuk"}
-        </button>
-      </form>
+        )}
 
-      <p className="mt-6 text-center text-sm text-stone-500">
+        <form onSubmit={handleSubmit} className="space-y-6">
+          <div>
+            <label htmlFor="email" className="mb-1.5 block text-sm font-medium text-stone-900">
+              Email <span className="text-red-800">*</span>
+            </label>
+            <input
+              id="email"
+              name="email"
+              type="email"
+              autoComplete="email"
+              required
+              className="w-full rounded-lg border border-stone-200 bg-white px-3 py-3 text-sm focus:border-red-800 focus:outline-none focus:ring-2 focus:ring-red-800/15"
+            />
+          </div>
+          <div>
+            <div className="mb-1.5 flex items-center justify-between">
+              <label htmlFor="password" className="block text-sm font-medium text-stone-900">
+                Password <span className="text-red-800">*</span>
+              </label>
+              <Link href="/forgot-password" className="text-xs font-medium text-red-800 hover:underline">
+                Lupa password?
+              </Link>
+            </div>
+            <div className="flex">
+              <input
+                id="password"
+                name="password"
+                type={showPassword ? "text" : "password"}
+                autoComplete="current-password"
+                required
+                className="w-full rounded-l-lg border border-stone-200 bg-white px-3 py-3 text-sm focus:border-red-800 focus:outline-none focus:ring-2 focus:ring-red-800/15"
+              />
+              <button
+                type="button"
+                onClick={() => setShowPassword((v) => !v)}
+                aria-label={showPassword ? "Sembunyikan password" : "Tampilkan password"}
+                className="flex items-center rounded-r-lg border border-l-0 border-stone-200 bg-white px-3 text-stone-500 hover:text-stone-900"
+              >
+                <svg aria-hidden viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="h-4 w-4">
+                  {showPassword ? (
+                    <>
+                      <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94" />
+                      <path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19" />
+                      <path d="M1 1l22 22" />
+                    </>
+                  ) : (
+                    <>
+                      <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+                      <circle cx="12" cy="12" r="3" />
+                    </>
+                  )}
+                </svg>
+              </button>
+            </div>
+          </div>
+          <button
+            type="submit"
+            disabled={loading}
+            className="!mt-8 w-full rounded-lg bg-red-800 px-6 py-3 text-sm font-medium text-white hover:bg-red-900 disabled:opacity-60"
+          >
+            {loading ? "Memproses..." : "Masuk"}
+          </button>
+        </form>
+      </div>
+
+      <p className="text-center text-sm text-stone-600">
         Belum pernah mendaftar?{" "}
-        <Link href="/daftar" className="font-medium text-red-800">
+        <Link href="/daftar" className="font-medium text-red-800 hover:underline">
           Ajukan magang
+        </Link>
+      </p>
+      <p className="text-center">
+        <Link href="/" className="inline-flex items-center gap-2 text-sm text-stone-600 hover:text-stone-900">
+          <span aria-hidden>←</span> Kembali ke beranda
         </Link>
       </p>
     </div>
@@ -104,11 +145,10 @@ function LoginForm() {
 
 export default function LoginPage() {
   return (
-    <div className="flex min-h-full flex-col">
-      <PublicNavbar />
+    <main className="flex flex-1 flex-col items-center justify-center px-4 py-10">
       <Suspense fallback={null}>
         <LoginForm />
       </Suspense>
-    </div>
+    </main>
   );
 }
