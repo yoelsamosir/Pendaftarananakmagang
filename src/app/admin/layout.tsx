@@ -10,9 +10,8 @@ export default async function AdminLayout({
   children: React.ReactNode;
 }) {
   const session = await getSession();
-  if (!session || session.role !== "ADMIN") {
-    redirect("/login");
-  }
+  if (!session) redirect("/login");
+  if (session.role !== "ADMIN") redirect("/dashboard");
 
   const [pengajuanBaru, errorCount24h] = await Promise.all([
     prisma.application.count({ where: { status: "DIAJUKAN" } }),

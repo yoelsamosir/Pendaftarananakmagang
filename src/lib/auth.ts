@@ -1,3 +1,4 @@
+import { cache } from "react";
 import { createClient } from "./supabase/server";
 import { prisma } from "./prisma";
 
@@ -15,20 +16,27 @@ export type SessionPayload = {
 // jadi tidak boleh dipakai untuk keputusan otorisasi (terbukti: peserta bisa
 // eskalasi ke ADMIN lewat panggilan itu). Prisma User.role hanya bisa diubah
 // lewat kode server (decision route, seed), tidak terjangkau pengguna.
-export async function getSession(): Promise<SessionPayload | null> {
+//
+// Identitas diverifikasi dengan getClaims(): tanda tangan JWT dicek lokal
+// memakai kunci publik (JWKS) project, tanpa panggilan jaringan ke Supabase
+// Auth seperti getUser() -- ini yang membuat navigasi dashboard lambat.
+// Karena token tetap sah sampai kedaluwarsa walau akun sudah dibanned,
+// status nonaktif dicek dari Prisma User.isActive.
+//
+// Dibungkus cache() supaya layout dan page dalam satu request berbagi satu
+// hasil, bukan memverifikasi + query ulang.
+export const getSession = cache(async (): Promise<SessionPayload | null> => {
   const supabase = await createClient();
-  const {
-    data: { user },
-    error,
-  } = await supabase.auth.getUser();
+  const { data, error } = await supabase.auth.getClaims();
 
-  if (error || !user || !user.email) return null;
+  const claims = data?.claims;
+  if (error || !claims?.sub || !claims.email) return null;
 
   const profile = await prisma.user.findUnique({
-    where: { id: user.id },
-    select: { role: true, name: true },
+    where: { id: claims.sub },
+    select: { role: true, name: true, isActive: true },
   });
-  if (!profile) return null;
+  if (!profile || !profile.isActive) return null;
 
-  return { userId: user.id, email: user.email, role: profile.role, name: profile.name };
-}
+  return { userId: claims.sub, email: claims.email, role: profile.role, name: profile.name };
+});
