@@ -8,6 +8,11 @@ import { minRencanaMulaiDate, MIN_DAYS_BEFORE_MULAI } from "@/lib/internshipRule
 
 type Division = { id: string; name: string };
 
+// Kolom isian sengaja putih di atas latar krem halaman supaya jelas
+// terlihat, dengan garis yang lebih tegas dan sorotan merah saat diisi.
+const FIELD_CLASS =
+  "w-full rounded-lg border border-stone-300 bg-white px-3 py-2.5 text-sm text-stone-900 placeholder:text-stone-400 focus:border-red-800 focus:outline-none focus:ring-2 focus:ring-red-800/15";
+
 export default function DaftarPage() {
   const [divisions, setDivisions] = useState<Division[]>([]);
   const [submitting, setSubmitting] = useState(false);
@@ -166,7 +171,7 @@ export default function DaftarPage() {
                 <select
                   name="jenisMagang"
                   defaultValue=""
-                  className="w-full rounded-md border border-stone-300 px-3 py-2 text-sm focus:border-red-600 focus:outline-none"
+                  className={FIELD_CLASS}
                 >
                   <option value="" disabled hidden>
                     Pilih jenis magang
@@ -181,7 +186,7 @@ export default function DaftarPage() {
                 </label>
                 <select
                   name="divisiId"
-                  className="w-full rounded-md border border-stone-300 px-3 py-2 text-sm focus:border-red-600 focus:outline-none"
+                  className={FIELD_CLASS}
                 >
                   <option value="">Belum ditentukan</option>
                   {divisions.map((d) => (
@@ -293,7 +298,7 @@ function Field({
           required={required}
           placeholder={placeholder}
           rows={3}
-          className="w-full rounded-md border border-stone-300 px-3 py-2 text-sm focus:border-red-600 focus:outline-none"
+          className={FIELD_CLASS}
         />
       ) : (
         <input
@@ -301,7 +306,7 @@ function Field({
           name={name}
           required={required}
           placeholder={placeholder}
-          className="w-full rounded-md border border-stone-300 px-3 py-2 text-sm focus:border-red-600 focus:outline-none"
+          className={FIELD_CLASS}
         />
       )}
     </div>
@@ -328,7 +333,7 @@ function FileField({
         name={name}
         required={required}
         accept=".pdf,.doc,.docx"
-        className="block w-full text-sm text-stone-600 file:mr-4 file:rounded-md file:border-0 file:bg-red-50 file:px-4 file:py-2 file:text-sm file:font-semibold file:text-red-800 hover:file:bg-red-100"
+        className="block w-full rounded-lg border border-dashed border-stone-300 bg-white p-2 text-sm text-stone-600 file:mr-4 file:rounded-md file:border-0 file:bg-red-50 file:px-4 file:py-2 file:text-sm file:font-semibold file:text-red-800 hover:file:bg-red-100"
       />
     </div>
   );
