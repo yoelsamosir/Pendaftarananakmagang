@@ -17,9 +17,8 @@ export default async function DashboardLayout({
   children: React.ReactNode;
 }) {
   const session = await getSession();
-  if (!session || session.role !== "PESERTA") {
-    redirect("/login");
-  }
+  if (!session) redirect("/login");
+  if (session.role !== "PESERTA") redirect("/admin");
 
   return (
     <DashboardShell navItems={navItems} title="Peserta Magang" userName={session.name}>

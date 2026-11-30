@@ -3,7 +3,9 @@ import { NextResponse, type NextRequest } from "next/server";
 import { requireEnv } from "./env";
 
 // Dipanggil dari proxy.ts (middleware) untuk me-refresh token sesi Supabase
-// pada setiap request, dan mengembalikan user yang sedang login (jika ada).
+// pada setiap request, dan mengembalikan id user yang sedang login (jika ada).
+// getClaims() memverifikasi JWT secara lokal (JWKS), jadi tidak ada panggilan
+// jaringan ke Supabase Auth kecuali saat token perlu di-refresh.
 export async function updateSupabaseSession(request: NextRequest) {
   let supabaseResponse = NextResponse.next({ request });
 
@@ -26,9 +28,8 @@ export async function updateSupabaseSession(request: NextRequest) {
     }
   );
 
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const { data } = await supabase.auth.getClaims();
+  const userId = data?.claims?.sub ?? null;
 
-  return { supabaseResponse, user };
+  return { supabaseResponse, userId };
 }
