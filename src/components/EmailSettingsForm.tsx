@@ -1,6 +1,7 @@
 "use client";
 
 import { FormEvent, useEffect, useState } from "react";
+import { FIELD_CLASS } from "@/lib/formStyles";
 
 export default function EmailSettingsForm() {
   const [emailInput, setEmailInput] = useState("");
@@ -74,7 +75,7 @@ export default function EmailSettingsForm() {
               value={emailInput}
               onChange={(e) => setEmailInput(e.target.value)}
               required
-              className="w-full rounded-md border border-stone-300 px-3 py-2 text-sm focus:border-red-600 focus:outline-none"
+              className={FIELD_CLASS}
             />
           </div>
           <button

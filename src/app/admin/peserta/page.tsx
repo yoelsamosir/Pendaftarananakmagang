@@ -3,6 +3,7 @@ import { prisma } from "@/lib/prisma";
 import { ApplicationStatusBadge } from "@/components/StatusBadge";
 import Pagination from "@/components/Pagination";
 import { Prisma } from "@prisma/client";
+import { FIELD_CLASS } from "@/lib/formStyles";
 
 const PAGE_SIZE = 10;
 
@@ -65,7 +66,7 @@ export default async function AdminPesertaPage({
           name="q"
           defaultValue={q}
           placeholder="Cari nama, email, institusi, atau nomor pengajuan..."
-          className="w-full max-w-md rounded-md border border-stone-300 px-3 py-2 text-sm focus:border-red-600 focus:outline-none"
+          className={`${FIELD_CLASS} max-w-md`}
         />
       </form>
 

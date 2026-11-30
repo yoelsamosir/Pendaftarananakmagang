@@ -3,6 +3,7 @@
 import { FormEvent, useState } from "react";
 import Link from "next/link";
 import PublicNavbar from "@/components/PublicNavbar";
+import { FIELD_CLASS } from "@/lib/formStyles";
 
 export default function ForgotPasswordPage() {
   const [loading, setLoading] = useState(false);
@@ -61,7 +62,7 @@ export default function ForgotPasswordPage() {
                 name="email"
                 type="email"
                 required
-                className="w-full rounded-md border border-stone-300 px-3 py-2 text-sm focus:border-red-600 focus:outline-none"
+                className={FIELD_CLASS}
               />
             </div>
             <button

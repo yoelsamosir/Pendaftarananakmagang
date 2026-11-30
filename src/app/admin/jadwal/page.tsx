@@ -5,6 +5,7 @@ import DatePickerField from "@/components/DatePickerField";
 import DateRangePickerField from "@/components/DateRangePickerField";
 import ConfirmDialog from "@/components/ConfirmDialog";
 import { isPastDate, startOfToday } from "@/lib/time";
+import { FIELD_CLASS, FIELD_LOOK } from "@/lib/formStyles";
 
 type Room = { id: string; name: string };
 type Participant = { id: string; name: string; application: { namaLengkap: string } | null };
@@ -161,7 +162,7 @@ export default function AdminJadwalPage() {
               onChange={(e) => setNewRoomName(e.target.value)}
               placeholder="Nama ruangan baru"
               required
-              className="flex-1 rounded-md border border-stone-300 px-3 py-2 text-sm focus:border-red-600 focus:outline-none"
+              className={`flex-1 px-3 py-2.5 ${FIELD_LOOK}`}
             />
             <button className="rounded-md bg-red-800 px-4 py-2 text-sm font-semibold text-white hover:bg-red-900">
               Tambah
@@ -175,7 +176,7 @@ export default function AdminJadwalPage() {
                     value={editingRoomName}
                     onChange={(e) => setEditingRoomName(e.target.value)}
                     autoFocus
-                    className="flex-1 rounded-md border border-stone-300 px-2 py-1 text-sm focus:border-red-600 focus:outline-none"
+                    className={`flex-1 px-2 py-1 ${FIELD_LOOK}`}
                   />
                   <button
                     onClick={() => handleSaveRoom(r.id)}
@@ -232,7 +233,7 @@ export default function AdminJadwalPage() {
               name="userId"
               required
               defaultValue={editingSchedule?.user.id ?? ""}
-              className="w-full rounded-md border border-stone-300 px-3 py-2 text-sm focus:border-red-600 focus:outline-none"
+              className={FIELD_CLASS}
             >
               <option value="">Pilih peserta</option>
               {participants.map((p) => (
@@ -245,7 +246,7 @@ export default function AdminJadwalPage() {
               name="roomId"
               required
               defaultValue={editingSchedule?.room.id ?? ""}
-              className="w-full rounded-md border border-stone-300 px-3 py-2 text-sm focus:border-red-600 focus:outline-none"
+              className={FIELD_CLASS}
             >
               <option value="">Pilih ruangan</option>
               {rooms.map((r) => (

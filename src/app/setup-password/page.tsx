@@ -4,6 +4,7 @@ import { FormEvent, Suspense, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import PublicNavbar from "@/components/PublicNavbar";
 import { getUnmetPasswordRules } from "@/lib/passwordRules";
+import { FIELD_CLASS } from "@/lib/formStyles";
 
 function SetupPasswordForm() {
   const router = useRouter();
@@ -84,7 +85,7 @@ function SetupPasswordForm() {
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             required
-            className="w-full rounded-md border border-stone-300 px-3 py-2 text-sm focus:border-red-600 focus:outline-none"
+            className={FIELD_CLASS}
           />
           {password.length > 0 && unmetRules.length > 0 && (
             <ul className="mt-2 space-y-0.5 text-xs text-stone-500">
@@ -106,7 +107,7 @@ function SetupPasswordForm() {
             value={confirmPassword}
             onChange={(e) => setConfirmPassword(e.target.value)}
             required
-            className="w-full rounded-md border border-stone-300 px-3 py-2 text-sm focus:border-red-600 focus:outline-none"
+            className={FIELD_CLASS}
           />
           {confirmPassword.length > 0 && !passwordsMatch && (
             <p className="mt-2 text-xs text-red-600">Konfirmasi password tidak sama</p>

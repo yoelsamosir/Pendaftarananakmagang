@@ -4,6 +4,7 @@ import { FormEvent, useState } from "react";
 import PublicNavbar from "@/components/PublicNavbar";
 import { ApplicationStatusBadge } from "@/components/StatusBadge";
 import { DOCUMENT_TYPE_LABEL, PENGAJUAN_DOCUMENT_TYPES } from "@/lib/constants";
+import { FIELD_CLASS, FILE_FIELD_CLASS } from "@/lib/formStyles";
 
 type ApplicationStatusResult = {
   nomorPengajuan: string;
@@ -102,7 +103,7 @@ export default function StatusPage() {
               name="nomor"
               required
               placeholder="MAG-2026-0001"
-              className="w-full rounded-md border border-stone-300 px-3 py-2 text-sm focus:border-red-600 focus:outline-none"
+              className={FIELD_CLASS}
             />
           </div>
           <div>
@@ -113,7 +114,7 @@ export default function StatusPage() {
               name="email"
               type="email"
               required
-              className="w-full rounded-md border border-stone-300 px-3 py-2 text-sm focus:border-red-600 focus:outline-none"
+              className={FIELD_CLASS}
             />
           </div>
           <button
@@ -202,7 +203,7 @@ export default function StatusPage() {
                           name={fieldMap[type]}
                           type="file"
                           accept=".pdf,.doc,.docx"
-                          className="w-full rounded-md border border-stone-300 px-3 py-2 text-sm focus:border-red-600 focus:outline-none"
+                          className={FILE_FIELD_CLASS}
                         />
                       </div>
                     );

@@ -3,6 +3,7 @@
 import { FormEvent, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { getUnmetPasswordRules } from "@/lib/passwordRules";
+import { FIELD_CLASS } from "@/lib/formStyles";
 
 export default function AccountSettingsForm() {
   const router = useRouter();
@@ -114,7 +115,7 @@ export default function AccountSettingsForm() {
               onChange={(e) => setNameInput(e.target.value)}
               required
               minLength={3}
-              className="w-full rounded-md border border-stone-300 px-3 py-2 text-sm focus:border-red-600 focus:outline-none"
+              className={FIELD_CLASS}
             />
           </div>
           <button
@@ -150,7 +151,7 @@ export default function AccountSettingsForm() {
               name="currentPassword"
               type="password"
               required
-              className="w-full rounded-md border border-stone-300 px-3 py-2 text-sm focus:border-red-600 focus:outline-none"
+              className={FIELD_CLASS}
             />
           </div>
           <div>
@@ -163,7 +164,7 @@ export default function AccountSettingsForm() {
               value={newPassword}
               onChange={(e) => setNewPassword(e.target.value)}
               required
-              className="w-full rounded-md border border-stone-300 px-3 py-2 text-sm focus:border-red-600 focus:outline-none"
+              className={FIELD_CLASS}
             />
             {newPassword.length > 0 && unmetPasswordRules.length > 0 && (
               <ul className="mt-2 space-y-0.5 text-xs text-stone-500">
@@ -185,7 +186,7 @@ export default function AccountSettingsForm() {
               value={confirmNewPassword}
               onChange={(e) => setConfirmNewPassword(e.target.value)}
               required
-              className="w-full rounded-md border border-stone-300 px-3 py-2 text-sm focus:border-red-600 focus:outline-none"
+              className={FIELD_CLASS}
             />
             {confirmNewPassword.length > 0 && !newPasswordsMatch && (
               <p className="mt-2 text-xs text-red-600">Konfirmasi password tidak sama</p>

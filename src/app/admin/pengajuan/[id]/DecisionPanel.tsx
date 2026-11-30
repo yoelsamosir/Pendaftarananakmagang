@@ -7,6 +7,7 @@ import {
   PENGAJUAN_DOCUMENT_TYPES,
   REJECTION_CATEGORY_LABEL,
 } from "@/lib/constants";
+import { FIELD_CLASS } from "@/lib/formStyles";
 
 export default function DecisionPanel({
   applicationId,
@@ -119,7 +120,7 @@ export default function DecisionPanel({
             value={suratAsal}
             onChange={(e) => setSuratAsal(e.target.value)}
             placeholder="mis. 434/I.A2/MG-SI/2026"
-            className="w-full rounded-md border border-stone-300 px-3 py-2 text-sm focus:border-red-600 focus:outline-none"
+            className={FIELD_CLASS}
           />
         </div>
         <div>
@@ -130,7 +131,7 @@ export default function DecisionPanel({
             type="date"
             value={tanggalAsal}
             onChange={(e) => setTanggalAsal(e.target.value)}
-            className="w-full rounded-md border border-stone-300 px-3 py-2 text-sm focus:border-red-600 focus:outline-none"
+            className={FIELD_CLASS}
           />
         </div>
       </div>
@@ -171,7 +172,7 @@ export default function DecisionPanel({
           value={note}
           onChange={(e) => setNote(e.target.value)}
           rows={2}
-          className="w-full rounded-md border border-stone-300 px-3 py-2 text-sm focus:border-red-600 focus:outline-none"
+          className={FIELD_CLASS}
         />
       </div>
 
@@ -182,7 +183,7 @@ export default function DecisionPanel({
         <select
           value={reasonCategory}
           onChange={(e) => setReasonCategory(e.target.value as "KUOTA_PENUH" | "LAINNYA")}
-          className="w-full rounded-md border border-stone-300 px-3 py-2 text-sm focus:border-red-600 focus:outline-none"
+          className={FIELD_CLASS}
         >
           {Object.entries(REJECTION_CATEGORY_LABEL).map(([value, label]) => (
             <option key={value} value={value}>
@@ -204,7 +205,7 @@ export default function DecisionPanel({
           value={reason}
           onChange={(e) => setReason(e.target.value)}
           rows={2}
-          className="w-full rounded-md border border-stone-300 px-3 py-2 text-sm focus:border-red-600 focus:outline-none"
+          className={FIELD_CLASS}
         />
       </div>
 

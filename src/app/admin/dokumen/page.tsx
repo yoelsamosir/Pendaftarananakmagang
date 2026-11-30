@@ -2,6 +2,7 @@ import { prisma } from "@/lib/prisma";
 import { DOCUMENT_TYPE_LABEL } from "@/lib/constants";
 import Pagination from "@/components/Pagination";
 import { Prisma } from "@prisma/client";
+import { FIELD_CLASS } from "@/lib/formStyles";
 
 const CATEGORY_LABEL: Record<string, string> = {
   PENGAJUAN: "Dokumen Pengajuan",
@@ -59,7 +60,7 @@ export default async function AdminDokumenPage({
           name="q"
           defaultValue={q}
           placeholder="Cari nama peserta, nomor pengajuan, atau nama berkas..."
-          className="w-full max-w-md rounded-md border border-stone-300 px-3 py-2 text-sm focus:border-red-600 focus:outline-none"
+          className={`${FIELD_CLASS} max-w-md`}
         />
       </form>
 

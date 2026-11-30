@@ -4,6 +4,7 @@ import { ApplicationStatusBadge } from "@/components/StatusBadge";
 import Pagination from "@/components/Pagination";
 import ClickableRow from "@/components/ClickableRow";
 import { Prisma, ApplicationStatus } from "@prisma/client";
+import { FIELD_CLASS } from "@/lib/formStyles";
 
 const statusFilters: { value: ApplicationStatus | ""; label: string }[] = [
   { value: "", label: "Semua" },
@@ -84,7 +85,7 @@ export default async function AdminPengajuanPage({
           name="q"
           defaultValue={q}
           placeholder="Cari nama, nomor pengajuan, email, atau institusi..."
-          className="w-full max-w-md rounded-md border border-stone-300 px-3 py-2 text-sm focus:border-red-600 focus:outline-none"
+          className={`${FIELD_CLASS} max-w-md`}
         />
       </form>
 
