@@ -1,6 +1,7 @@
 import { prisma } from "@/lib/prisma";
 import Pagination from "@/components/Pagination";
 import { Prisma } from "@prisma/client";
+import { FIELD_CLASS } from "@/lib/formStyles";
 
 const TYPE_LABEL: Record<string, string> = {
   PENERIMAAN: "Surat Penerimaan / Balasan Permohonan Magang",
@@ -65,7 +66,7 @@ export default async function AdminSuratPage({
           name="q"
           defaultValue={q}
           placeholder="Cari nomor surat, nama peserta, atau nomor pengajuan..."
-          className="w-full max-w-md rounded-md border border-stone-300 px-3 py-2 text-sm focus:border-red-600 focus:outline-none"
+          className={`${FIELD_CLASS} max-w-md`}
         />
       </form>
 

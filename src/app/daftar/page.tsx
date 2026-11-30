@@ -5,13 +5,9 @@ import Link from "next/link";
 import PublicNavbar from "@/components/PublicNavbar";
 import DatePickerField from "@/components/DatePickerField";
 import { minRencanaMulaiDate, MIN_DAYS_BEFORE_MULAI } from "@/lib/internshipRules";
+import { FIELD_CLASS, FILE_FIELD_CLASS } from "@/lib/formStyles";
 
 type Division = { id: string; name: string };
-
-// Kolom isian sengaja putih di atas latar krem halaman supaya jelas
-// terlihat, dengan garis yang lebih tegas dan sorotan merah saat diisi.
-const FIELD_CLASS =
-  "w-full rounded-lg border border-stone-300 bg-white px-3 py-2.5 text-sm text-stone-900 placeholder:text-stone-400 focus:border-red-800 focus:outline-none focus:ring-2 focus:ring-red-800/15";
 
 export default function DaftarPage() {
   const [divisions, setDivisions] = useState<Division[]>([]);
@@ -333,7 +329,7 @@ function FileField({
         name={name}
         required={required}
         accept=".pdf,.doc,.docx"
-        className="block w-full rounded-lg border border-dashed border-stone-300 bg-white p-2 text-sm text-stone-600 file:mr-4 file:rounded-md file:border-0 file:bg-red-50 file:px-4 file:py-2 file:text-sm file:font-semibold file:text-red-800 hover:file:bg-red-100"
+        className={FILE_FIELD_CLASS}
       />
     </div>
   );

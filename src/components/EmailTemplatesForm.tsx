@@ -7,6 +7,7 @@ import {
   EMAIL_TEMPLATE_PLACEHOLDERS,
   type EmailTemplateType,
 } from "@/lib/emailTemplateConstants";
+import { FIELD_CLASS } from "@/lib/formStyles";
 
 type Template = { subject: string | null; body: string };
 
@@ -99,7 +100,7 @@ export default function EmailTemplatesForm() {
                         : prev
                     )
                   }
-                  className="w-full rounded-md border border-stone-300 px-3 py-2 text-sm focus:border-red-600 focus:outline-none"
+                  className={FIELD_CLASS}
                 />
               </div>
             )}
@@ -115,7 +116,7 @@ export default function EmailTemplatesForm() {
                   )
                 }
                 rows={6}
-                className="w-full rounded-md border border-stone-300 px-3 py-2 text-sm focus:border-red-600 focus:outline-none"
+                className={FIELD_CLASS}
               />
             </div>
             <button
