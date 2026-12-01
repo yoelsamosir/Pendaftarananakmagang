@@ -1,0 +1,91 @@
+# Backup otomatis database + file storage Supabase, dienkripsi dengan
+# password (BACKUP_PASSPHRASE) sebelum disimpan sebagai artifact GitHub.
+# Repo ini publik, jadi backup WAJIB terenkripsi: tanpa password, file .gpg
+# tidak bisa dibuka. Cara mengunduh & memulihkan: docs/BACKUP.md.
+name: Backup database
+
+on:
+  schedule:
+    # Setiap Minggu pukul 02.00 WIB (Sabtu 19.00 UTC).
+    - cron: "0 19 * * 6"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: backup
+  cancel-in-progress: false
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      DIRECT_URL: ${{ secrets.DIRECT_URL }}
+      NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
+      SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+      BACKUP_PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
+    steps:
+      - name: Cek secret lengkap
+        run: |
+          for v in DIRECT_URL NEXT_PUBLIC_SUPABASE_URL SUPABASE_SERVICE_ROLE_KEY BACKUP_PASSPHRASE; do
+            if [ -z "${!v}" ]; then echo "::error::Secret $v belum diset"; exit 1; fi
+          done
+
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Pasang dependensi
+        run: npm ci --ignore-scripts
+
+      # Server Supabase memakai Postgres 17; pg_dump harus versi yang sama
+      # atau lebih baru.
+      - name: Pasang pg_dump 17
+        run: |
+          sudo install -d /usr/share/postgresql-common/pgdg
+          sudo curl -fsSL -o /usr/share/postgresql-common/pgdg/apt.postgresql.org.asc https://www.postgresql.org/media/keys/ACCC4CF8.asc
+          echo "deb [signed-by=/usr/share/postgresql-common/pgdg/apt.postgresql.org.asc] https://apt.postgresql.org/pub/repos/apt $(lsb_release -cs)-pgdg main" \
+            | sudo tee /etc/apt/sources.list.d/pgdg.list > /dev/null
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq postgresql-client-17
+          echo "/usr/lib/postgresql/17/bin" >> "$GITHUB_PATH"
+
+      - name: Dump database
+        run: |
+          mkdir -p backup/storage
+          pg_dump --version
+          # Seluruh tabel aplikasi (skema + data), format custom untuk pg_restore.
+          pg_dump "$DIRECT_URL" --schema=public --no-owner --no-privileges -Fc -f backup/database-public.dump
+          # Akun login (Supabase Auth), termasuk hash password, agar login
+          # peserta & admin bisa dipulihkan.
+          pg_dump "$DIRECT_URL" --data-only --column-inserts --no-owner \
+            --table=auth.users --table=auth.identities -f backup/auth-users.sql
+          ls -la backup
+
+      - name: Unduh file storage
+        run: node scripts/backup-storage.mjs backup/storage
+
+      - name: Kompres & enkripsi
+        id: pack
+        run: |
+          NAME="backup-$(TZ=Asia/Jakarta date +%Y-%m-%d-%H%M)"
+          tar -czf "$NAME.tar.gz" -C backup .
+          gpg --batch --yes --pinentry-mode loopback \
+            --passphrase-file <(printf '%s' "$BACKUP_PASSPHRASE") \
+            --symmetric --cipher-algo AES256 -o "$NAME.tar.gz.gpg" "$NAME.tar.gz"
+          # Hapus versi tidak terenkripsi sebelum upload.
+          rm -rf backup "$NAME.tar.gz"
+          ls -la "$NAME.tar.gz.gpg"
+          echo "name=$NAME" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ steps.pack.outputs.name }}
+          path: ${{ steps.pack.outputs.name }}.tar.gz.gpg
+          retention-days: 90
+          if-no-files-found: error
