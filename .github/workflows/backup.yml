@@ -9,8 +9,6 @@ on:
     # Setiap Minggu pukul 02.00 WIB (Sabtu 19.00 UTC).
     - cron: "0 19 * * 6"
   workflow_dispatch:
-  push: # SEMENTARA untuk uji coba, dihapus sebelum merge
-    branches: [claude/backup-otomatis]
 
 permissions:
   contents: read
