@@ -1,37 +1,84 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Sistem Magang — Balai Layanan Perpustakaan DPAD DIY
 
-## Getting Started
+Sistem informasi pendaftaran dan manajemen magang Balai Layanan Perpustakaan,
+Dinas Perpustakaan dan Arsip Daerah DIY.
 
-First, run the development server:
+Situs live: https://pendaftarananakmagang.vercel.app
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+## Fitur
+
+- **Publik**: informasi layanan, formulir pendaftaran tanpa akun (unggah surat
+  permohonan & proposal), cek status pengajuan, perbaikan dokumen.
+- **Peserta** (setelah diterima): data diri, jadwal ruangan, dokumen & surat,
+  pengajuan selesai magang, pengaturan akun.
+- **Admin**: verifikasi pengajuan, terbitkan surat penerimaan/selesai (PDF),
+  kelola peserta, jadwal & ruangan, dokumen, template email, audit log,
+  email log, dan error log.
+
+## Teknologi
+
+- Next.js 16 (App Router) + React 19, TypeScript, Tailwind CSS 4
+- Supabase: Auth (login), Postgres (data, via Prisma 6), Storage (bucket privat `documents`)
+- Nodemailer (Gmail SMTP) untuk email notifikasi, pdf-lib untuk surat PDF
+- Vitest untuk test, Vercel untuk hosting
+
+## Menjalankan di komputer sendiri
+
+1. Pasang dependensi:
+   ```bash
+   npm install
+   ```
+2. Salin `.env.example` menjadi `.env`, lalu isi semua nilainya (URL & kunci
+   Supabase, Gmail App Password, email & password admin awal).
+3. Siapkan database (sekali saja untuk database baru):
+   ```bash
+   npm run db:push
+   npm run db:seed
+   ```
+   `db:seed` membuat akun admin dari `ADMIN_EMAIL`/`ADMIN_PASSWORD` serta
+   data contoh divisi dan ruangan (Ruang IT 1, Ruang IT 2, Ruang Meeting).
+   Jangan jalankan `db:seed` di database live kecuali memang ingin ruangan
+   contoh itu muncul kembali.
+4. Jalankan:
+   ```bash
+   npm run dev
+   ```
+   lalu buka http://localhost:3000.
+
+> Catatan: `.env` lokal biasanya menunjuk ke database Supabase yang sama
+> dengan situs live, jadi data yang diubah saat mencoba di lokal ikut
+> tersimpan sungguhan.
+
+## Perintah lain
+
+| Perintah | Fungsi |
+|---|---|
+| `npm test` | Menjalankan test (Vitest) |
+| `npm run lint` | Cek kode dengan ESLint |
+| `npm run build` | Build produksi |
+| `npm run db:studio` | Membuka Prisma Studio untuk melihat isi database |
+
+## Deploy
+
+Setiap merge ke branch `main` otomatis di-deploy Vercel ke situs live; setiap
+pull request mendapat deploy Preview. Variabel lingkungan diatur di
+Vercel → project **pendaftarananakmagang** → Settings → Environment Variables
+(sama dengan `.env.example`, ditambah `CRON_SECRET`).
+
+**Keep-alive Supabase**: Supabase paket gratis mem-pause project yang tidak
+aktif ±7 hari, dan selama di-pause situs tidak bisa dipakai. Vercel Cron
+(`vercel.json`) memanggil `/api/cron/keep-alive` setiap hari pukul 07.00 WIB
+untuk mencegahnya. Kalau situs tiba-tiba error, cek dulu status project di
+dashboard Supabase.
+
+## Struktur singkat
+
 ```
-
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
-
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
-
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
-# Pendaftarananakmagang
+src/app/            halaman & API (App Router)
+  admin/            dashboard admin
+  dashboard/        dashboard peserta
+  api/              route handler (auth, pengajuan, admin, file, cron)
+src/components/     komponen UI bersama
+src/lib/            logika bersama (auth, email, PDF, penomoran, aturan magang)
+prisma/             skema database & seed
+```
