@@ -17,6 +17,11 @@ export default async function AdminPengajuanDetailPage({
 
   if (!application) notFound();
 
+  // Foto terbaru (kalau pernah diunggah ulang lewat perbaikan berkas).
+  const pasFoto = application.documents
+    .filter((d) => d.type === "PAS_FOTO")
+    .sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime())[0];
+
   // Cek dulu apakah email pemohon sudah dipakai akun lain, supaya admin bisa
   // diperingatkan SEBELUM klik "Terima" (decision route menolak reuse akun
   // non-PESERTA, dan reuse akun PESERTA lama tetap diizinkan tapi perlu
@@ -54,12 +59,29 @@ export default async function AdminPengajuanDetailPage({
             </p>
             <ApplicationStatusBadge status={application.status} />
           </div>
-          <h1 className="mt-2 text-xl font-serif font-bold text-stone-900">
-            {application.namaLengkap}
-          </h1>
+          <div className="mt-3 flex items-center gap-4">
+            {pasFoto ? (
+              <a href={`/api/files/${pasFoto.id}`} target="_blank" rel="noreferrer" title="Buka pas foto">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={`/api/files/${pasFoto.id}`}
+                  alt={`Pas foto ${application.namaLengkap}`}
+                  className="h-28 w-[84px] rounded-lg border border-stone-200 object-cover"
+                />
+              </a>
+            ) : (
+              <div className="flex h-28 w-[84px] items-center justify-center rounded-lg border border-dashed border-stone-300 text-center text-xs text-stone-400">
+                Tanpa foto
+              </div>
+            )}
+            <h1 className="text-xl font-serif font-bold text-stone-900">
+              {application.namaLengkap}
+            </h1>
+          </div>
 
           <div className="mt-5 grid gap-4 sm:grid-cols-2">
             <Section title="Data Pribadi">
+              <Field label="Jenis Kelamin" value={application.jenisKelamin} />
               <Field label="Email" value={application.email} />
               <Field label="Telepon" value={application.telepon} />
               <Field label="Alamat" value={application.alamat} />

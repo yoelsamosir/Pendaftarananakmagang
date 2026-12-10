@@ -80,6 +80,7 @@ model Application {
 
   // data pribadi
   namaLengkap  String
+  jenisKelamin String? // "Laki-laki" | "Perempuan"; null untuk pengajuan lama
   email        String
   telepon      String
   alamat       String?

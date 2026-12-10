@@ -2,17 +2,13 @@ import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { applicationSchema } from "@/lib/validation";
 import { generateNomorPengajuan } from "@/lib/nomor";
-import {
-  saveUploadedFile,
-  ALLOWED_DOC_TYPES,
-  MAX_FILE_SIZE,
-} from "@/lib/storage";
+import { saveUploadedFile } from "@/lib/storage";
 import { sendNotificationEmail } from "@/lib/email";
 import { writeAuditLog } from "@/lib/audit";
 import { INSTANSI_NAME } from "@/lib/constants";
 import { checkRateLimit, getClientIp } from "@/lib/rateLimit";
-import { detectDocumentType } from "@/lib/fileSignature";
-import { minRencanaMulaiUtc, MIN_DAYS_BEFORE_MULAI } from "@/lib/internshipRules";
+import { detectDocumentType, detectImageType } from "@/lib/fileSignature";
+import { FILE_FIELDS, validateApplication } from "@/lib/applicationForm";
 
 export async function POST(req: NextRequest) {
   const formData = await req.formData();
@@ -28,25 +24,54 @@ export async function POST(req: NextRequest) {
     );
   }
 
-  const ip = getClientIp(req);
-  const ipOk = await checkRateLimit(`daftar:ip:${ip}`, 5, 60 * 60 * 1000);
-  if (!ipOk) {
-    return NextResponse.json(
-      { error: "Terlalu banyak percobaan pendaftaran. Coba lagi dalam 1 jam." },
-      { status: 429 }
-    );
+  const values: Record<string, string> = {};
+  const files: Record<string, File | null> = {};
+  for (const [key, value] of formData.entries()) {
+    if (typeof value === "string") values[key] = value;
+  }
+  for (const f of FILE_FIELDS) {
+    const v = formData.get(f.name);
+    files[f.name] = v instanceof File ? v : null;
   }
 
-  const raw = Object.fromEntries(formData.entries());
-  const parsed = applicationSchema.safeParse(raw);
-  if (!parsed.success) {
+  // Validasi dulu: pesan per kolom dikirim balik supaya formulir bisa
+  // menandai kolom yang salah/belum diisi.
+  const fieldErrors = validateApplication(values, files);
+
+  // Cek isi berkas yang sesungguhnya (magic number), bukan cuma ekstensi.
+  for (const f of FILE_FIELDS) {
+    const file = files[f.name];
+    if (fieldErrors[f.name] || !file || file.size === 0) continue;
+    const ok = f.kind === "photo" ? await detectImageType(file) : await detectDocumentType(file);
+    if (!ok) {
+      fieldErrors[f.name] =
+        f.kind === "photo"
+          ? `${f.label} bukan gambar JPG/PNG yang valid`
+          : `${f.label} bukan berkas PDF atau Word yang valid`;
+    }
+  }
+
+  if (Object.keys(fieldErrors).length > 0) {
     return NextResponse.json(
-      { error: "Data tidak valid", details: parsed.error.flatten() },
+      { error: "Masih ada isian yang belum lengkap atau salah", fieldErrors },
       { status: 400 }
     );
   }
-  const data = parsed.data;
+  const data = applicationSchema.parse(values);
+  const mulai = new Date(data.rencanaMulai);
+  const selesai = new Date(data.rencanaSelesai);
 
+  // Batas anti-spam hanya menghitung kiriman yang sudah lolos validasi, jadi
+  // pendaftar yang salah isi beberapa kali tidak terkunci. 20/jam per IP
+  // cukup longgar untuk satu kelas yang mendaftar dari WiFi kampus yang sama.
+  const ip = getClientIp(req);
+  const ipOk = await checkRateLimit(`daftar:ip:${ip}`, 20, 60 * 60 * 1000);
+  if (!ipOk) {
+    return NextResponse.json(
+      { error: "Terlalu banyak pendaftaran dari jaringan ini. Coba lagi dalam 1 jam." },
+      { status: 429 }
+    );
+  }
   const emailOk = await checkRateLimit(
     `daftar:email:${data.email.toLowerCase()}`,
     3,
@@ -62,73 +87,6 @@ export async function POST(req: NextRequest) {
     );
   }
 
-  const mulai = new Date(data.rencanaMulai);
-  const selesai = new Date(data.rencanaSelesai);
-  if (Number.isNaN(mulai.getTime()) || Number.isNaN(selesai.getTime())) {
-    return NextResponse.json(
-      { error: "Format tanggal tidak valid" },
-      { status: 400 }
-    );
-  }
-  if (selesai < mulai) {
-    return NextResponse.json(
-      { error: "Rencana selesai tidak boleh sebelum rencana mulai" },
-      { status: 400 }
-    );
-  }
-  if (mulai < minRencanaMulaiUtc()) {
-    return NextResponse.json(
-      {
-        error: `Rencana mulai magang minimal ${MIN_DAYS_BEFORE_MULAI} hari dari hari ini`,
-      },
-      { status: 400 }
-    );
-  }
-
-  const suratPermohonan = formData.get("dokumen_surat_permohonan") as File | null;
-  const proposal = formData.get("dokumen_proposal") as File | null;
-  const pedoman = formData.get("dokumen_pedoman") as File | null;
-
-  if (!suratPermohonan || suratPermohonan.size === 0) {
-    return NextResponse.json(
-      { error: "Surat Izin/Permohonan Magang wajib diunggah" },
-      { status: 400 }
-    );
-  }
-  if (!proposal || proposal.size === 0) {
-    return NextResponse.json(
-      { error: "Proposal Magang wajib diunggah" },
-      { status: 400 }
-    );
-  }
-
-  for (const [label, f] of [
-    ["Surat Izin/Permohonan Magang", suratPermohonan],
-    ["Proposal Magang", proposal],
-    ["Pedoman Magang", pedoman],
-  ] as const) {
-    if (!f || f.size === 0) continue;
-    if (f.size > MAX_FILE_SIZE) {
-      return NextResponse.json(
-        { error: `${label} melebihi ukuran maksimal 5MB` },
-        { status: 400 }
-      );
-    }
-    if (!ALLOWED_DOC_TYPES.includes(f.type)) {
-      return NextResponse.json(
-        { error: `${label} harus berformat PDF atau Word` },
-        { status: 400 }
-      );
-    }
-    const detected = await detectDocumentType(f);
-    if (!detected) {
-      return NextResponse.json(
-        { error: `${label} bukan berkas PDF atau Word yang valid` },
-        { status: 400 }
-      );
-    }
-  }
-
   const nomorPengajuan = await generateNomorPengajuan();
 
   const application = await prisma.application.create({
@@ -136,6 +94,7 @@ export async function POST(req: NextRequest) {
       nomorPengajuan,
       status: "DIAJUKAN",
       namaLengkap: data.namaLengkap,
+      jenisKelamin: data.jenisKelamin,
       email: data.email,
       telepon: data.telepon,
       alamat: data.alamat || null,
@@ -158,11 +117,10 @@ export async function POST(req: NextRequest) {
     },
   });
 
-  const docs: { file: File; type: string }[] = [
-    { file: suratPermohonan, type: "SURAT_PERMOHONAN" },
-    { file: proposal, type: "PROPOSAL" },
-  ];
-  if (pedoman && pedoman.size > 0) docs.push({ file: pedoman, type: "PEDOMAN" });
+  const docs = FILE_FIELDS.flatMap((f) => {
+    const file = files[f.name];
+    return file && file.size > 0 ? [{ file, type: f.type }] : [];
+  });
 
   for (const d of docs) {
     const saved = await saveUploadedFile(d.file, `pengajuan/${application.id}`);

@@ -192,6 +192,7 @@ export default function StatusPage() {
                       SURAT_PERMOHONAN: "dokumen_surat_permohonan",
                       PROPOSAL: "dokumen_proposal",
                       PEDOMAN: "dokumen_pedoman",
+                      PAS_FOTO: "pas_foto",
                     };
                     return (
                       <div key={type}>
@@ -202,7 +203,7 @@ export default function StatusPage() {
                         <input
                           name={fieldMap[type]}
                           type="file"
-                          accept=".pdf,.doc,.docx"
+                          accept={type === "PAS_FOTO" ? ".jpg,.jpeg,.png" : ".pdf,.doc,.docx"}
                           className={FILE_FIELD_CLASS}
                         />
                       </div>
