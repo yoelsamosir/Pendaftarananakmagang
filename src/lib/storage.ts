@@ -51,11 +51,3 @@ export async function readStoredFile(storedPath: string) {
 
   return Buffer.from(await data.arrayBuffer());
 }
-
-export const ALLOWED_DOC_TYPES = [
-  "application/pdf",
-  "application/msword",
-  "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
-];
-
-export const MAX_FILE_SIZE = 5 * 1024 * 1024; // 5MB

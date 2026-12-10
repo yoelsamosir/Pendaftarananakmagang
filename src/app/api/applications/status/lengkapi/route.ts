@@ -1,11 +1,13 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { lengkapiBerkasSchema } from "@/lib/validation";
-import { saveUploadedFile, ALLOWED_DOC_TYPES, MAX_FILE_SIZE } from "@/lib/storage";
+import { saveUploadedFile } from "@/lib/storage";
+import { checkUpload } from "@/lib/uploadRules";
+import { FILE_FIELDS } from "@/lib/applicationForm";
 import { sendNotificationEmail } from "@/lib/email";
 import { writeAuditLog } from "@/lib/audit";
 import { checkRateLimit, getClientIp } from "@/lib/rateLimit";
-import { detectDocumentType } from "@/lib/fileSignature";
+import { detectDocumentType, detectImageType } from "@/lib/fileSignature";
 
 // Jalur bagi pelamar untuk melengkapi berkas pada pengajuan yang statusnya
 // PERLU_PERBAIKAN, tanpa perlu mendaftar ulang — dikunci dengan kombinasi
@@ -61,11 +63,7 @@ export async function POST(req: NextRequest) {
     );
   }
 
-  const fields: { field: string; type: string; label: string }[] = [
-    { field: "dokumen_surat_permohonan", type: "SURAT_PERMOHONAN", label: "Surat Izin/Permohonan Magang" },
-    { field: "dokumen_proposal", type: "PROPOSAL", label: "Proposal Magang" },
-    { field: "dokumen_pedoman", type: "PEDOMAN", label: "Pedoman Magang" },
-  ];
+  const fields = FILE_FIELDS.map((f) => ({ field: f.name, type: f.type, label: f.label, kind: f.kind }));
 
   // Kalau admin sudah menandai dokumen mana yang kurang (checklist di
   // DecisionPanel), hanya dokumen itu yang diterima di sini, dan SEMUANYA
@@ -77,18 +75,24 @@ export async function POST(req: NextRequest) {
   const relevantFields = flagged.length > 0 ? fields.filter((f) => flagged.includes(f.type)) : fields;
 
   const uploaded: { file: File; type: string }[] = [];
-  for (const { field, type, label } of relevantFields) {
+  for (const { field, type, label, kind } of relevantFields) {
     const file = formData.get(field) as File | null;
     if (!file || file.size === 0) continue;
-    if (file.size > MAX_FILE_SIZE) {
-      return NextResponse.json({ error: `${label} melebihi ukuran maksimal 5MB` }, { status: 400 });
+    const invalid = checkUpload(file, kind, label, false);
+    if (invalid) {
+      return NextResponse.json({ error: invalid }, { status: 400 });
     }
-    if (!ALLOWED_DOC_TYPES.includes(file.type)) {
-      return NextResponse.json({ error: `${label} harus berformat PDF atau Word` }, { status: 400 });
-    }
-    const detected = await detectDocumentType(file);
+    const detected = kind === "photo" ? await detectImageType(file) : await detectDocumentType(file);
     if (!detected) {
-      return NextResponse.json({ error: `${label} bukan berkas PDF atau Word yang valid` }, { status: 400 });
+      return NextResponse.json(
+        {
+          error:
+            kind === "photo"
+              ? `${label} bukan gambar JPG/PNG yang valid`
+              : `${label} bukan berkas PDF atau Word yang valid`,
+        },
+        { status: 400 }
+      );
     }
     uploaded.push({ file, type });
   }

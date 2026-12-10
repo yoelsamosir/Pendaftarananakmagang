@@ -34,3 +34,12 @@ export async function detectDocumentType(
   }
   return null;
 }
+
+// Pas foto: hanya JPEG/PNG, dicek dari magic number seperti dokumen di atas.
+export async function detectImageType(file: File): Promise<"jpeg" | "png" | null> {
+  const head = new Uint8Array(await file.slice(0, 8).arrayBuffer());
+  if (head[0] === 0xff && head[1] === 0xd8 && head[2] === 0xff) return "jpeg";
+  const png = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a];
+  if (png.every((b, i) => head[i] === b)) return "png";
+  return null;
+}

@@ -1,34 +1,46 @@
 import { z } from "zod";
 import { PASSWORD_RULES } from "./passwordRules";
+import { JENIS_KELAMIN_OPTIONS } from "./constants";
 
 // Dipakai di form pendaftaran awal maupun saat peserta mengedit data sendiri
 // (participant/me) supaya keduanya konsisten -- sebelumnya PATCH data peserta
 // tidak divalidasi sama sekali, jadi format nomor telepon bisa dilewati.
 const teleponSchema = z
   .string()
-  .min(9, "Nomor telepon tidak valid")
-  .max(20, "Nomor telepon terlalu panjang")
-  .regex(/^[0-9+\-\s]+$/, "Nomor telepon tidak valid");
+  .min(1, "Nomor telepon wajib diisi")
+  .regex(/^[0-9+\-\s]+$/, "Nomor telepon hanya boleh berisi angka (boleh diawali +)")
+  .min(9, "Nomor telepon terlalu pendek, minimal 9 angka")
+  .max(20, "Nomor telepon terlalu panjang");
 
 export const applicationSchema = z.object({
-  namaLengkap: z.string().min(3, "Nama lengkap wajib diisi").max(200),
-  email: z.string().email("Format email tidak valid"),
+  namaLengkap: z
+    .string()
+    .trim()
+    .min(1, "Nama lengkap wajib diisi")
+    .min(3, "Nama lengkap minimal 3 huruf")
+    .max(200, "Nama lengkap terlalu panjang"),
+  jenisKelamin: z.enum(JENIS_KELAMIN_OPTIONS, { error: "Pilih jenis kelamin" }),
+  email: z
+    .string()
+    .trim()
+    .min(1, "Email wajib diisi")
+    .email("Format email tidak valid, contoh: nama@gmail.com"),
   telepon: teleponSchema,
-  alamat: z.string().max(500).optional(),
+  alamat: z.string().max(500, "Alamat terlalu panjang (maksimal 500 karakter)").optional(),
   tanggalLahir: z.string().optional(),
 
-  institusi: z.string().min(2, "Institusi wajib diisi").max(200),
-  fakultas: z.string().min(1, "Fakultas wajib diisi").max(200),
-  programStudi: z.string().min(1, "Program studi wajib diisi").max(200),
-  nimNis: z.string().min(1, "NIM/NIS wajib diisi").max(50),
-  semesterKelas: z.string().min(1, "Semester/kelas wajib diisi").max(50),
+  institusi: z.string().trim().min(1, "Kampus/sekolah/instansi wajib diisi").max(200),
+  fakultas: z.string().trim().min(1, "Fakultas wajib diisi").max(200),
+  programStudi: z.string().trim().min(1, "Program studi wajib diisi").max(200),
+  nimNis: z.string().trim().min(1, "NIM/NIS wajib diisi").max(50),
+  semesterKelas: z.string().trim().min(1, "Semester/kelas wajib diisi").max(50),
 
   jenisMagang: z.string().optional(),
-  rencanaMulai: z.string().min(1, "Rencana mulai wajib diisi"),
-  rencanaSelesai: z.string().min(1, "Rencana selesai wajib diisi"),
+  rencanaMulai: z.string().min(1, "Pilih tanggal rencana mulai"),
+  rencanaSelesai: z.string().min(1, "Pilih tanggal rencana selesai"),
   durasi: z.string().optional(),
   divisiId: z.string().optional(),
-  catatan: z.string().optional(),
+  catatan: z.string().max(1000, "Catatan terlalu panjang (maksimal 1000 karakter)").optional(),
   nomorSuratAsal: z.string().optional(),
   tanggalSuratAsal: z.string().optional(),
 });

@@ -33,3 +33,9 @@ export function minRencanaMulaiUtc(now = new Date()): Date {
   const [y, m, d] = hariIniWib(now);
   return new Date(Date.UTC(y, m, d + MIN_DAYS_BEFORE_MULAI));
 }
+
+// Tanggal minimal dalam format "yyyy-MM-dd" (sama dengan nilai yang dikirim
+// date picker), supaya browser dan server membandingkan dengan cara sama.
+export function minRencanaMulaiIso(now = new Date()): string {
+  return minRencanaMulaiUtc(now).toISOString().slice(0, 10);
+}

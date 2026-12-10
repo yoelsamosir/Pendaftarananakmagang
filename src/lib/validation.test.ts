@@ -9,6 +9,7 @@ import {
 describe("applicationSchema", () => {
   const base = {
     namaLengkap: "Budi Santoso",
+    jenisKelamin: "Laki-laki",
     email: "budi@example.com",
     telepon: "081234567890",
     institusi: "Universitas Contoh",
